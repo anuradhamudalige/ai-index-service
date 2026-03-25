@@ -1,0 +1,304 @@
+openapi: 3.0.1
+info:
+  title: AI Index Service
+  description: AI Index API
+  contact:
+    email: anuradhais@live.com
+  version: 1.0.0
+externalDocs:
+  description: Find out more about Swagger
+  url: http://swagger.io
+paths:
+  /v1/files/{id}:
+    get:
+      summary: Get file metadata by ID
+      operationId: getFileMetadataById
+      tags:
+        - Files
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: File metadata found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileMetadataDto'
+        '404':
+          description: File metadata not found
+  /v1/index/create:
+    post:
+      summary: Build Azure AI index by payload
+      operationId: buildAzureAiIndex
+      tags:
+        - Indexing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateIndexRequest'
+      responses:
+        '201':
+          description: Index created successfully
+        '400':
+          description: Invalid request
+        '500':
+          description: Internal server error
+  /v1/index/{name}:
+    delete:
+      summary: Delete Azure AI index by name
+      operationId: deleteAzureAiIndex
+      tags:
+        - Indexing
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Index deleted successfully
+        '404':
+          description: Index not found
+        '500':
+          description: Internal server error
+  /v1/index/{indexName}/upload:
+    post:
+      summary: Upload SQL metadata documents to Azure AI index
+      description: Asynchronously uploads SQL metadata records with status QUEUED to the specified Azure AI index, generating embeddings and tracking progress via batch job
+      operationId: uploadToAzureAiIndex
+      tags:
+        - Indexing
+      parameters:
+        - name: indexName
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Name of the Azure AI Search index to upload documents to
+      responses:
+        '202':
+          description: Index upload job created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchJobResponse'
+        '400':
+          description: Invalid request or index name
+        '404':
+          description: Index not found
+        '500':
+          description: Internal server error
+  /v1/sql/parse:
+    post:
+      summary: Trigger SQL file parsing
+      operationId: triggerSqlParsing
+      tags:
+        - SQL
+      responses:
+        '202':
+          description: SQL parsing job created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchJobResponse'
+        '500':
+          description: Internal server error
+  /v1/sql/parse/{jobId}/status:
+    get:
+      summary: Get batch job status
+      operationId: getBatchJobStatus
+      tags:
+        - SQL
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: The batch job ID
+      responses:
+        '200':
+          description: Job status retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchJobStatusResponse'
+        '404':
+          description: Job not found
+        '500':
+          description: Internal server error
+  /v1/sql/retry:
+    post:
+      summary: Retry failed SQL file parsing
+      description: Retries processing of files that previously failed with ERROR status and have retry count less than max threshold
+      operationId: retrySqlParsing
+      tags:
+        - SQL
+      responses:
+        '202':
+          description: SQL retry triggered
+        '500':
+          description: Internal server error
+components:
+  schemas:
+    BatchJobResponse:
+      type: object
+      properties:
+        jobId:
+          type: string
+          description: Unique identifier for the batch job
+        status:
+          type: string
+          description: Current job status
+          enum:
+            - QUEUED
+            - PROCESSING
+            - COMPLETED
+            - FAILED
+            - CANCELLED
+      required:
+        - jobId
+        - status
+    BatchJobStatusResponse:
+      type: object
+      properties:
+        jobId:
+          type: string
+          description: Unique identifier for the batch job
+        status:
+          type: string
+          description: Current job status
+          enum:
+            - QUEUED
+            - PROCESSING
+            - COMPLETED
+            - FAILED
+            - CANCELLED
+        totalFiles:
+          type: integer
+          description: Total number of files to process
+        processedFiles:
+          type: integer
+          description: Number of files processed
+        successfulFiles:
+          type: integer
+          description: Number of successfully processed files
+        failedFiles:
+          type: integer
+          description: Number of failed files
+        progress:
+          type: number
+          format: double
+          description: Progress percentage (0-100)
+        durationSeconds:
+          type: integer
+          format: int64
+          description: Job duration in seconds
+        errorMessage:
+          type: string
+          description: Error message if job failed
+        createdAt:
+          type: string
+          format: date-time
+          description: Job creation timestamp
+        startedAt:
+          type: string
+          format: date-time
+          description: Job start timestamp
+        completedAt:
+          type: string
+          format: date-time
+          description: Job completion timestamp
+      required:
+        - jobId
+        - status
+    FileMetadataDto:
+      type: object
+      properties:
+        id:
+          type: integer
+        fileName:
+          type: string
+        extension:
+          type: string
+        filePath:
+          type: string
+        status:
+          type: string
+        size:
+          type: integer
+        lastModified:
+          type: string
+          format: date-time
+        checksum:
+          type: string
+    CreateIndexRequest:
+      type: object
+      properties:
+        indexName:
+          type: string
+        fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/CreateIndexField'
+        vectorSearch:
+          $ref: '#/components/schemas/VectorSearchConfig'
+        semanticSearch:
+          $ref: '#/components/schemas/SemanticSearchConfig'
+    CreateIndexField:
+      type: object
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+        key:
+          type: boolean
+        searchable:
+          type: boolean
+        filterable:
+          type: boolean
+        facetable:
+          type: boolean
+        vectorDimensions:
+          type: integer
+        vectorProfile:
+          type: string
+        subFields:
+          type: array
+          items:
+            $ref: '#/components/schemas/CreateIndexField'
+    VectorSearchConfig:
+      type: object
+      properties:
+        profileName:
+          type: string
+        algorithmName:
+          type: string
+        algorithmParameters:
+          type: object
+          additionalProperties: true
+        dimensions:
+          type: integer
+    SemanticSearchConfig:
+      type: object
+      properties:
+        configName:
+          type: string
+        titleField:
+          type: string
+        contentFields:
+          type: array
+          items:
+            type: string
+        keywordsFields:
+          type: array
+          items:
+            type: string

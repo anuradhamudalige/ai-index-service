@@ -1,0 +1,6 @@
+spring:
+  datasource:
+
+github:
+  path:
+    root-path: /test/path/improvised/

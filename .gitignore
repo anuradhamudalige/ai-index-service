@@ -1,0 +1,44 @@
+### OSX ###
+.DS_Store
+
+!**/src/main/**
+!**/src/test/**
+
+### Maven Wrapper ###
+!.mvn/wrapper/maven-wrapper.jar
+target/
+
+### Gradle Wrapper ###
+!.gradle/wrapper/gradle-wrapper.jar
+out/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+nbproject/private/
+build/
+nbbuild/
+dist/
+nbdist/
+.nb-gradle/
+
+### VS Code ###
+.vscode/
+/.idea/
+
+**/application-*.yml
+
+.data/
