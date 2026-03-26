@@ -1,4 +1,4 @@
-# SG AI Index Service
+# AI Index Service
 
 ## Overview
 
