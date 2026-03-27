@@ -38,16 +38,18 @@ class FileUtilityTest {
     assertFalse(result.contains("  "), "Result should not contain multiple consecutive spaces");
 
     // Verify content is preserved (check for known content from the SQL file)
-    assertTrue(result.contains("S101170_EXP_RATES_CG_20190405.sql"),
-        "Should contain script name");
-    assertTrue(result.contains("Rohit Sharma"),
-        "Should contain author name");
+    assertTrue(result.contains("script.sql"),
+      "Should contain script name");
+    assertTrue(result.contains("Some Author"),
+      "Should contain author name");
+    assertTrue(result.contains("S101170_EXP_RATES_CG_20190405.log"),
+      "Should contain log file name");
     assertTrue(result.contains("pkg_imp_exp_data_sg.export_data"),
-        "Should contain function call");
+      "Should contain function call");
     assertTrue(result.contains("TCOVERAGE_PREMIUMS"),
-        "Should contain table name");
+      "Should contain table name");
     assertTrue(result.contains("TCOMMISSION_RATES"),
-        "Should contain table name");
+      "Should contain table name");
 
     // Verify empty lines are removed
     assertFalse(result.contains("\n\n"), "Result should not contain empty lines");
@@ -63,9 +65,9 @@ class FileUtilityTest {
     // Given - Create a temporary file with multiple tabs
     Path tempFile = Files.createTempFile("test-tabs-", ".txt");
     String content = "Hello\t\t\t\t\tWorld\n" +
-                     "This\t\tis\t\t\ta\t\t\t\t\t\ttest\n" +
-                     "\t\t\tIndented\t\t\tline\n" +
-                     "Normal line";
+      "This\t\tis\t\t\ta\t\t\t\t\t\ttest\n" +
+      "\t\t\tIndented\t\t\tline\n" +
+      "Normal line";
     Files.writeString(tempFile, content);
 
     try {
@@ -89,7 +91,7 @@ class FileUtilityTest {
     // Given
     Path tempFile = Files.createTempFile("test-mixed-", ".txt");
     String content = "   \t\t  Spaces  \t\tand   \t  tabs   \t\t  \n" +
-                     "Multiple    spaces\t\ttabs\t\t\there";
+      "Multiple    spaces\t\ttabs\t\t\there";
     Files.writeString(tempFile, content);
 
     try {
@@ -113,11 +115,11 @@ class FileUtilityTest {
     // Given
     Path tempFile = Files.createTempFile("test-empty-lines-", ".txt");
     String content = "Line 1\n" +
-                     "\n" +
-                     "Line 2\n" +
-                     "   \n" +
-                     "\t\t\n" +
-                     "Line 3";
+      "\n" +
+      "Line 2\n" +
+      "   \n" +
+      "\t\t\n" +
+      "Line 3";
     Files.writeString(tempFile, content);
 
     try {
@@ -160,8 +162,8 @@ class FileUtilityTest {
     // Given
     Path tempFile = Files.createTempFile("test-whitespace-", ".txt");
     String content = "   \n" +
-                     "\t\t\t\n" +
-                     "  \t  \t  \n";
+      "\t\t\t\n" +
+      "  \t  \t  \n";
     Files.writeString(tempFile, content);
 
     try {
@@ -212,4 +214,3 @@ class FileUtilityTest {
     }
   }
 }
-

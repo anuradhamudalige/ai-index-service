@@ -1,5 +1,16 @@
 spring:
   datasource:
+  ai:
+    azure:
+      openai:
+        endpoint: https://test-openai.openai.azure.com
+        api-key: test-api-key
+        chat:
+          options:
+            deployment-name: test-chat-deployment
+        embedding:
+          options:
+            deployment-name: test-embedding-deployment
 
 github:
   path:
